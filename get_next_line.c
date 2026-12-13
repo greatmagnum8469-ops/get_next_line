@@ -6,12 +6,11 @@
 /*   By: hzheng2 <hzheng2@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 11:12:03 by hzheng2           #+#    #+#             */
-/*   Updated: 2026/11/25 17:29:41 by hzheng2          ###   ########.fr       */
+/*   Updated: 2026/11/27 15:21:12 by hzheng2          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
-
 
 void	reset_head(struct s_list **head)
 {
@@ -19,9 +18,9 @@ void	reset_head(struct s_list **head)
 	struct s_list	*now;
 
 	if (*head == NULL)
-		return;
+		return ;
 	now = *head;
-	while((*now).next != NULL && (*now).idx_nl == -1)
+	while ((*now).next != NULL && (*now).idx_nl == -1)
 	{
 		next = (*now).next;
 		free((*now).data);
@@ -48,7 +47,10 @@ struct s_list	*new_node(int fd, int *idx_nl, struct s_list **head)
 		return (NULL);
 	(*node).data = malloc(BUFFER_SIZE + 1);
 	if (!((*node).data))
+	{
+		free((*node).data);
 		return (NULL);
+	}
 	(*node).len = read(fd, (*node).data, BUFFER_SIZE);
 	if ((*node).len <= 0)
 	{
@@ -65,45 +67,47 @@ struct s_list	*new_node(int fd, int *idx_nl, struct s_list **head)
 	return (node);
 }
 
-void	set_head(struct s_list **head,int fd)
+void	set_head(struct s_list **head, int fd)
 {
 	struct s_list	*last_node;
 	struct s_list	*node;
 	int				idx_nl;
-	
+
 	if ((*head != NULL && (**head).idx_nl != -1))
-		return;
+		return ;
 	last_node = new_node(fd, &idx_nl, head);
 	if (last_node == NULL)
-		return;
+		return ;
 	if (*head == NULL)
 		*head = last_node;
 	else
 		(**head).next = last_node;
-	while(idx_nl == -1)
+	while (idx_nl == -1)
 	{
 		node = new_node(fd, &idx_nl, head);
 		if (node == NULL)
-			return;
+			return ;
 		(*last_node).next = node;
 		last_node = node;
 	}
 }
 
-char *read_head(struct s_list **head)
+char	*read_head(struct s_list **head)
 {
-	char *ans;
-	int idx_ans;
+	char			*ans;
+	int				idx_ans;
 	struct s_list	*now;
-	int len;
+	int				len;
 
 	len = get_len_untill_nl(head);
 	ans = malloc(len + 1);
+	if (!ans)
+		return (NULL);
 	now = *head;
 	idx_ans = 0;
-	while ((*now).idx_nl < 0)
+	while (now != NULL && (*now).idx_nl < 0)
 	{
-		idx_ans = place_ans(ans,(*now).data,idx_ans);
+		idx_ans = place_ans(ans, (*now).data, idx_ans);
 		now = (*now).next;
 	}
 	if (now != NULL)
@@ -118,15 +122,15 @@ char *read_head(struct s_list **head)
 
 char	*get_next_line(int fd)
 {
-	static struct s_list *(head[MAX_FD]);
-	char *ans;
+	static struct	s_list	*(head[MAX_FD]);
+	char					*ans;
 
 	if (fd >= 1024 || fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	set_head(&(head[fd]),fd);
+	set_head (&(head[fd]), fd);
 	if ((head[fd]) == NULL)
 		return (NULL);
 	ans = read_head(&(head[fd]));
-	reset_head(&(head[fd]));
-	return(ans);
+	reset_head (&(head[fd]));
+	return (ans);
 }

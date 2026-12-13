@@ -6,7 +6,7 @@
 /*   By: hzheng2 <hzheng2@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 11:12:09 by hzheng2           #+#    #+#             */
-/*   Updated: 2026/11/25 16:58:57 by hzheng2          ###   ########.fr       */
+/*   Updated: 2026/11/27 15:27:09 by hzheng2          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,5 @@ int				place_ans(char *ans, char *source, int idx);
 int				get_len_untill_nl(struct s_list **head);
 int				shift_node_data(struct s_list *now);
 struct s_list	*new_node(int fd, int *idx_nl, struct s_list **head);
-struct s_list	*create_node(int fd, struct s_list **head);
 
 #endif
